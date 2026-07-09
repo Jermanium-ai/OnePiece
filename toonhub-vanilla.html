@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOONHUB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+
+      #hero {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        transition: background-color 650ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      #stage {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      #grain {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+        opacity: 0.4;
+        background-size: 200px 200px;
+        background-repeat: repeat;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+      }
+
+      #ghost-text {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 14%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        user-select: none;
+        z-index: 2;
+        font-family: 'Anton', sans-serif;
+        font-size: clamp(90px, 28vw, 380px);
+        font-weight: 600;
+        color: #fff;
+        opacity: 1;
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      #brand {
+        position: absolute;
+        top: 24px;
+        left: 16px;
+        z-index: 60;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #fff;
+        opacity: 0.9;
+        letter-spacing: 0.18em;
+      }
+
+      #carousel {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+      }
+
+      .figure {
+        position: absolute;
+        aspect-ratio: 0.6 / 1;
+        transition:
+          transform 650ms cubic-bezier(0.4, 0, 0.2, 1),
+          filter 650ms cubic-bezier(0.4, 0, 0.2, 1),
+          opacity 650ms cubic-bezier(0.4, 0, 0.2, 1),
+          left 650ms cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: transform, filter, opacity;
+      }
+
+      .figure img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom center;
+        -webkit-user-drag: none;
+        user-select: none;
+        pointer-events: none;
+      }
+
+      #bottom-left {
+        position: absolute;
+        bottom: 24px;
+        left: 16px;
+        z-index: 60;
+        max-width: 320px;
+      }
+
+      #bottom-left .title {
+        margin: 0 0 8px;
+        font-size: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: #fff;
+        opacity: 0.95;
+      }
+
+      #bottom-left .desc {
+        display: none;
+        margin: 0 0 16px;
+        font-size: 0.75rem;
+        color: #fff;
+        opacity: 0.85;
+        line-height: 1.6;
+      }
+
+      .nav-buttons {
+        display: flex;
+        gap: 12px;
+      }
+
+      .nav-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: transparent;
+        border: 2px solid #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #fff;
+        padding: 0;
+        transition: transform 150ms, background-color 150ms;
+      }
+
+      .nav-btn:hover {
+        transform: scale(1.08);
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .nav-btn svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      #discover {
+        position: absolute;
+        bottom: 24px;
+        right: 16px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        font-family: 'Anton', sans-serif;
+        font-size: clamp(20px, 4vw, 56px);
+        font-weight: 400;
+        color: #fff;
+        opacity: 0.95;
+        transition: opacity 200ms;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+
+      #discover:hover {
+        opacity: 1;
+      }
+
+      #discover svg {
+        width: 20px;
+        height: 20px;
+        margin-left: 8px;
+      }
+
+      @media (min-width: 640px) {
+        #brand {
+          left: 32px;
+        }
+
+        #bottom-left {
+          bottom: 80px;
+          left: 96px;
+        }
+
+        #bottom-left .title {
+          margin-bottom: 12px;
+          font-size: 22px;
+        }
+
+        #bottom-left .desc {
+          display: block;
+          font-size: 0.875rem;
+          margin-bottom: 20px;
+        }
+
+        .nav-btn {
+          width: 64px;
+          height: 64px;
+        }
+
+        #discover {
+          bottom: 80px;
+          right: 40px;
+        }
+
+        #discover svg {
+          width: 32px;
+          height: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hero">
+      <div id="stage">
+        <div id="grain"></div>
+
+        <div id="ghost-text">One piece</div>
+
+        <div id="brand">One piece</div>
+
+        <div id="carousel"></div>
+
+        <div id="bottom-left">
+          <p class="title">straw hat's crew</p>
+          <p class="desc">
+            Step into the world of One Piece, where fearless pirates, powerful marines, and unforgettable legends set sail in pursuit of their dreams. Explore each character's unique abilities, personality, and story as you journey through the Grand Line, one hero and rival at a time.
+
+          </p>
+          <div class="nav-buttons">
+            <button class="nav-btn" id="prev-btn" aria-label="Previous figurine" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+            </button>
+            <button class="nav-btn" id="next-btn" aria-label="Next figurine" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <a id="discover" href="#">
+          DISCOVER IT
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      const IMAGES = [
+        {
+          src: 'robin.png',
+          bg: '#17012a',
+          panel: '#F79B7f',
+        },
+        {
+          src: 'nami.png',
+          bg: '#c2530c',
+          panel: '#85CC92',
+        },
+        {
+          src: 'sanji.png',
+          bg: '#d8c140',
+          panel: '#ED9DC4',
+        },
+        {
+          src: 'zoro.png',
+          bg: '#182e19',
+          panel: '#8DC4FF',
+        },
+        {
+          src: 'luffy.png',
+          bg: '#7b161e',
+          panel: '#85CC92',
+        },
+      ];
+
+      const DURATION = 650;
+
+      let activeIndex = 0;
+      let isAnimating = false;
+      let isMobile = window.innerWidth < 640;
+
+      const heroEl = document.getElementById('hero');
+      const carouselEl = document.getElementById('carousel');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      IMAGES.forEach((item) => {
+        const img = new Image();
+        img.src = item.src;
+      });
+
+      const figureEls = IMAGES.map((item) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'figure';
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = '';
+        img.draggable = false;
+        wrapper.appendChild(img);
+        carouselEl.appendChild(wrapper);
+        return wrapper;
+      });
+
+      function getRoleStyle(role) {
+        switch (role) {
+          case 'center':
+            return {
+              left: '50%',
+              bottom: isMobile ? '22%' : '0',
+              height: isMobile ? '60%' : '92%',
+              transform: `translateX(-50%) scale(${isMobile ? 1.25 : 1.68})`,
+              filter: 'none',
+              opacity: '1',
+              zIndex: '20',
+            };
+          case 'left':
+            return {
+              left: isMobile ? '20%' : '30%',
+              bottom: isMobile ? '32%' : '12%',
+              height: isMobile ? '16%' : '28%',
+              transform: 'translateX(-50%) scale(1)',
+              filter: 'blur(2px)',
+              opacity: '0.85',
+              zIndex: '10',
+            };
+          case 'right':
+            return {
+              left: isMobile ? '80%' : '70%',
+              bottom: isMobile ? '32%' : '12%',
+              height: isMobile ? '16%' : '28%',
+              transform: 'translateX(-50%) scale(1)',
+              filter: 'blur(2px)',
+              opacity: '0.85',
+              zIndex: '10',
+            };
+          case 'back':
+            return {
+              left: '50%',
+              bottom: isMobile ? '32%' : '12%',
+              height: isMobile ? '13%' : '22%',
+              transform: 'translateX(-50%) scale(1)',
+              filter: 'blur(4px)',
+              opacity: '1',
+              zIndex: '5',
+            };
+        }
+      }
+
+      function applyStyle(el, style) {
+        el.style.left = style.left;
+        el.style.bottom = style.bottom;
+        el.style.height = style.height;
+        el.style.transform = style.transform;
+        el.style.filter = style.filter;
+        el.style.opacity = style.opacity;
+        el.style.zIndex = style.zIndex;
+      }
+
+      function render() {
+        heroEl.style.backgroundColor = IMAGES[activeIndex].bg;
+
+        const center = activeIndex;
+        const left = (activeIndex + 3) % 4;
+        const right = (activeIndex + 1) % 4;
+        const back = (activeIndex + 2) % 4;
+
+        IMAGES.forEach((_, index) => {
+          let role = 'back';
+          if (index === center) role = 'center';
+          else if (index === left) role = 'left';
+          else if (index === right) role = 'right';
+          applyStyle(figureEls[index], getRoleStyle(role));
+        });
+      }
+
+      function navigate(direction) {
+        if (isAnimating) return;
+        isAnimating = true;
+        activeIndex =
+          direction === 'next' ? (activeIndex + 1) % 5 : (activeIndex + 4) % 5;
+        render();
+        setTimeout(() => {
+          isAnimating = false;
+        }, DURATION);
+      }
+
+      prevBtn.addEventListener('click', () => navigate('prev'));
+      nextBtn.addEventListener('click', () => navigate('next'));
+
+      window.addEventListener('resize', () => {
+        const nowMobile = window.innerWidth < 640;
+        if (nowMobile !== isMobile) {
+          isMobile = nowMobile;
+          render();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
